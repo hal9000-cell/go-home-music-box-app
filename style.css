@@ -662,6 +662,19 @@ body {
   border-color: rgba(150, 209, 168, 0.44);
 }
 
+.btn-reset {
+  grid-column: span 2;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--text-secondary);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.btn-reset:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: var(--text-primary);
+}
+
 /* Responsive tweaks */
 @media (max-width: 440px) {
   .music-box-card {
@@ -703,5 +716,9 @@ body {
 
   .button-grid {
     grid-template-columns: 1fr;
+  }
+
+  .btn-reset {
+    grid-column: auto;
   }
 }

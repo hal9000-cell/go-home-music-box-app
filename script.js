@@ -23,6 +23,7 @@
   const testBtn = document.getElementById('testBtn');
   const snoozeBtn = document.getElementById('snoozeBtn');
   const packUpBtn = document.getElementById('packUpBtn');
+  const resetBtn = document.getElementById('resetBtn');
 
   // --- Constants ---
   const RING_RADIUS = 102;
@@ -186,7 +187,7 @@
       }
     }
 
-    stop() {
+    stop(immediate = false) {
       if (!this.isPlaying) return;
       this.isPlaying = false;
 
@@ -201,9 +202,10 @@
 
       if (this.ctx && this.masterGain) {
         const now = this.ctx.currentTime;
+        const fadeSec = immediate ? 0.03 : 0.35;
         this.masterGain.gain.cancelScheduledValues(now);
         this.masterGain.gain.setValueAtTime(Math.max(this.masterGain.gain.value, 0.0001), now);
-        this.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+        this.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + fadeSec);
       }
 
       if (this.onVolumeUpdate) {
@@ -584,6 +586,29 @@
     syncIdlePreview();
     updateLedVisuals();
     showBanner('Safe travels home!', true);
+  });
+
+  resetBtn.addEventListener('click', () => {
+    synth.stop(true);
+    stopCountdownInterval();
+    appState = 'idle';
+
+    if (notePulseTimeout) {
+      clearTimeout(notePulseTimeout);
+      notePulseTimeout = null;
+    }
+    cardEl.classList.remove('note-hit');
+    timerRingWrapperEl.classList.remove('note-hit');
+
+    minutesInput.value = '0';
+    secondsInput.value = '10';
+    commuteInput.value = '0';
+
+    setStatus('idle', 'Idle');
+    startBtn.textContent = 'Start Timer';
+    showBanner('');
+    syncIdlePreview();
+    updateLedVisuals();
   });
 
   melodySelect.addEventListener('change', () => {
