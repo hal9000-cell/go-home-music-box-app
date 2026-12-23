@@ -354,6 +354,12 @@
     return Math.min(max, Math.max(min, parsed));
   }
 
+  function normalizeInputs() {
+    minutesInput.value = sanitizeInt(minutesInput, 0, 999);
+    secondsInput.value = sanitizeInt(secondsInput, 0, 59);
+    commuteInput.value = sanitizeInt(commuteInput, 0, 180);
+  }
+
   function getConfiguredTiming() {
     const mins = sanitizeInt(minutesInput, 0, 999);
     const secs = sanitizeInt(secondsInput, 0, 59);
@@ -556,7 +562,23 @@
     }
 
     // Start fresh from inputs
+    normalizeInputs();
     const cfg = getConfiguredTiming();
+    if (cfg.rawTotalSec <= 0) {
+      if (appState === 'ringing') {
+        synth.stop();
+        stopCountdownInterval();
+        appState = 'idle';
+        setStatus('idle', 'Idle');
+        startBtn.textContent = 'Start Timer';
+        updateLedVisuals();
+      }
+      syncIdlePreview();
+      showBanner('Please enter a duration greater than 0 seconds.', false, 4000);
+      secondsInput.focus();
+      return;
+    }
+
     const subtext =
       cfg.commuteMins > 0
         ? `Includes ${cfg.commuteMins}m commute buffer`

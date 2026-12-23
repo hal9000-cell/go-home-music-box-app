@@ -15,20 +15,23 @@
 
       <!-- Top Header -->
       <header class="card-header">
-        <div class="title-group">
-          <span class="brand-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 18V5l12-2v13"></path>
-              <circle cx="6" cy="18" r="3"></circle>
-              <circle cx="18" cy="16" r="3"></circle>
-            </svg>
-          </span>
-          <h1>Go Home Music Box</h1>
+        <div class="header-top">
+          <div class="title-group">
+            <span class="brand-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="16" r="3"></circle>
+              </svg>
+            </span>
+            <h1>Go Home Music Box</h1>
+          </div>
+          <div id="statusBadge" class="status-badge status-idle" role="status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="statusText">Idle</span>
+          </div>
         </div>
-        <div id="statusBadge" class="status-badge status-idle" role="status" aria-live="polite">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span id="statusText">Idle</span>
-        </div>
+        <p class="card-subtitle">A gentle music-box reminder that plays escalating melodies with a cosmic blue glow so you never forget when it's time to head home.</p>
       </header>
 
       <!-- Middle: Circular Countdown Display -->
@@ -37,10 +40,10 @@
           <div class="ring-ambient-glow" aria-hidden="true"></div>
           <svg class="progress-ring" viewBox="0 0 240 240" aria-hidden="true">
             <defs>
-              <linearGradient id="warmRingGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#ffd58e" />
-                <stop offset="55%" stop-color="#f5a24c" />
-                <stop offset="100%" stop-color="#e37939" />
+              <linearGradient id="galacticRingGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#7dd3fc" />
+                <stop offset="50%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#2563eb" />
               </linearGradient>
             </defs>
             <circle class="progress-ring-track" cx="120" cy="120" r="102" />
@@ -107,7 +110,7 @@
           </label>
 
           <div class="toggle-group">
-            <span class="control-label">Warm LED Glow</span>
+            <span class="control-label">Cosmic Blue Glow</span>
             <label class="toggle-switch" for="ledToggle">
               <input id="ledToggle" type="checkbox" checked />
               <span class="toggle-track">
