@@ -108,6 +108,7 @@
       this.noteIndex = 0;
       this.nextNoteTimer = null;
       this.volumeInterval = null;
+      this.activeVoices = new Set();
       this.playStartTime = 0;
       this.onNoteHit = onNoteHit;
       this.onVolumeUpdate = onVolumeUpdate;
@@ -179,12 +180,45 @@
     }
 
     setMelody(melodyKey) {
-      if (MELODIES[melodyKey]) {
-        this.currentKey = melodyKey;
-        if (this.isPlaying) {
-          this.noteIndex = 0;
+      if (!MELODIES[melodyKey]) return;
+      this.currentKey = melodyKey;
+
+      if (this.isPlaying) {
+        if (this.nextNoteTimer) {
+          clearTimeout(this.nextNoteTimer);
+          this.nextNoteTimer = null;
         }
+        this.stopActiveVoices(0.03);
+        this.noteIndex = 0;
+        this.scheduleNextNote();
       }
+    }
+
+    stopActiveVoices(fadeSec = 0.03) {
+      if (!this.ctx) {
+        this.activeVoices.clear();
+        return;
+      }
+
+      const now = this.ctx.currentTime;
+      const stopAt = now + fadeSec + 0.01;
+
+      this.activeVoices.forEach((voice) => {
+        const { voiceGain, oscs } = voice;
+        voiceGain.gain.cancelScheduledValues(now);
+        voiceGain.gain.setValueAtTime(Math.max(voiceGain.gain.value, 0.0001), now);
+        voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + fadeSec);
+
+        oscs.forEach((osc) => {
+          try {
+            osc.stop(stopAt);
+          } catch (_) {
+            // Oscillator may have already stopped
+          }
+        });
+      });
+
+      this.activeVoices.clear();
     }
 
     stop(immediate = false) {
@@ -200,9 +234,11 @@
         this.volumeInterval = null;
       }
 
+      const fadeSec = immediate ? 0.03 : 0.35;
+      this.stopActiveVoices(fadeSec);
+
       if (this.ctx && this.masterGain) {
         const now = this.ctx.currentTime;
-        const fadeSec = immediate ? 0.03 : 0.35;
         this.masterGain.gain.cancelScheduledValues(now);
         this.masterGain.gain.setValueAtTime(Math.max(this.masterGain.gain.value, 0.0001), now);
         this.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + fadeSec);
@@ -252,6 +288,19 @@
       const voiceGain = this.ctx.createGain();
       voiceGain.connect(this.filter);
 
+      const registerVoice = (osc1, osc2) => {
+        const voice = { voiceGain, oscs: [osc1, osc2] };
+        this.activeVoices.add(voice);
+        osc1.onended = () => {
+          this.activeVoices.delete(voice);
+          try {
+            voiceGain.disconnect();
+          } catch (_) {
+            // Already disconnected
+          }
+        };
+      };
+
       if (timbre === 'lullaby') {
         // Warm mellow fundamental + gentle triangle harmonic
         const osc1 = this.ctx.createOscillator();
@@ -273,6 +322,7 @@
         osc2.connect(overtoneGain);
         overtoneGain.connect(voiceGain);
 
+        registerVoice(osc1, osc2);
         osc1.start(now);
         osc2.start(now);
         osc1.stop(now + 1.7);
@@ -299,6 +349,7 @@
         osc2.connect(overtoneGain);
         overtoneGain.connect(voiceGain);
 
+        registerVoice(osc1, osc2);
         osc1.start(now);
         osc2.start(now);
         osc1.stop(now + 2.35);
@@ -325,6 +376,7 @@
         osc2.connect(overtoneGain);
         overtoneGain.connect(voiceGain);
 
+        registerVoice(osc1, osc2);
         osc1.start(now);
         osc2.start(now);
         osc1.stop(now + 1.5);
